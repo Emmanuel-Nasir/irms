@@ -341,9 +341,19 @@ export default function ClassAttendancePage() {
               <>
                 {session ? (
                   <>
-                    <div className="rounded-lg bg-white p-5 shadow-inner">
-                      <QRCodeSVG value={checkinUrl} size={240} />
+                    <div className="rounded-2xl bg-white p-5 shadow-inner ring-1 ring-navy/10">
+                      {/* "H" error correction keeps the code readable with the IRMS logo covering its middle */}
+                      <QRCodeSVG
+                        value={checkinUrl}
+                        size={260}
+                        level="H"
+                        fgColor="#003057"
+                        bgColor="#FFFFFF"
+                        marginSize={1}
+                        imageSettings={{ src: "/irms-mark.svg", width: 58, height: 58, excavate: true }}
+                      />
                     </div>
+                    <p className="mt-3 text-sm font-medium text-navy">Scan with your phone camera to check in</p>
                     <p className="mt-4 break-all text-center text-xs text-navy/50">{checkinUrl}</p>
                     <button onClick={() => navigator.clipboard.writeText(checkinUrl)} className={`${smallButton} mt-2`}>
                       Copy link
