@@ -2,19 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, BellRing, BookOpen, CalendarHeart, Megaphone, Paperclip, X } from "lucide-react";
+import { Bell, BellRing, BookOpen, CalendarHeart, LifeBuoy, Megaphone, Paperclip, X } from "lucide-react";
 
 type Notice = {
   id: string;
-  kind: "announcement" | "material" | "lesson" | "event";
+  kind: "announcement" | "material" | "lesson" | "event" | "support";
   title: string;
   body: string;
   href: string;
   createdAt: string;
 };
 
-const ICON = { announcement: Megaphone, material: Paperclip, lesson: BookOpen, event: CalendarHeart };
-const TONE = { announcement: "bg-gold text-navy", material: "bg-sage text-white", lesson: "bg-navy text-gold", event: "bg-clay text-white" };
+const ICON = { announcement: Megaphone, material: Paperclip, lesson: BookOpen, event: CalendarHeart, support: LifeBuoy };
+const TONE = { announcement: "bg-gold text-navy", material: "bg-sage text-white", lesson: "bg-navy text-gold", event: "bg-clay text-white", support: "bg-sage text-white" };
 
 function ago(iso: string) {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -172,7 +172,7 @@ export default function Notifications() {
                 </span>
                 <button onClick={() => go(n)} className="min-w-0 flex-1 text-left">
                   <span className="block text-[11px] font-semibold uppercase tracking-wider text-gold">
-                    {n.kind === "announcement" ? "New announcement" : n.kind === "material" ? "New material" : n.kind === "event" ? "New event" : "Lesson shared"}
+                    {n.kind === "announcement" ? "New announcement" : n.kind === "material" ? "New material" : n.kind === "event" ? "New event" : n.kind === "support" ? "Support answered" : "Lesson shared"}
                   </span>
                   <span className="block text-sm font-medium text-navy">{n.title.replace(/^(New material|Next lesson): /, "")}</span>
                   <span className="block truncate text-xs text-navy/55">{n.body}</span>

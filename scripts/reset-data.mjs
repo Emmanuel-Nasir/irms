@@ -15,6 +15,9 @@ const confirm = process.argv.includes("--confirm");
 
 // Children first, so nothing is deleted while something still points at it
 const TABLES = [
+  "SupportMessage",
+  "SupportTicket",
+  "PasswordReset",
   "EventRsvp",
   "Event",
   "ResourceFile",

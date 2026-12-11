@@ -9,6 +9,7 @@ type Profile = {
   role: string;
   stake: string | null;
   createdAt: string;
+  emailNotices: boolean;
   student: { phone: string | null; ward: string | null; stake: string | null; occupation: string | null; school: string | null } | null;
   teacher: { phone: string | null } | null;
 };
@@ -16,7 +17,7 @@ type Profile = {
 /** Your own details: name and phone for everyone, plus ward, occupation and school for students. */
 export default function ProfileCard() {
   const [p, setP] = useState<Profile | null>(null);
-  const [form, setForm] = useState({ name: "", phone: "", ward: "", occupation: "", school: "" });
+  const [form, setForm] = useState({ name: "", phone: "", ward: "", occupation: "", school: "", emailNotices: true });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -32,6 +33,7 @@ export default function ProfileCard() {
           ward: d.student?.ward ?? "",
           occupation: d.student?.occupation ?? "",
           school: d.student?.school ?? "",
+          emailNotices: d.emailNotices ?? true,
         });
       });
   }, []);
@@ -97,6 +99,13 @@ export default function ProfileCard() {
           </>
         )}
       </div>
+      <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-parchment px-3 py-2.5">
+        <input type="checkbox" checked={form.emailNotices} onChange={(e) => setForm({ ...form, emailNotices: e.target.checked })} className="mt-0.5 h-4 w-4 accent-navy" />
+        <span className="text-sm text-navy/80">
+          <b className="text-navy">Email me</b> announcements and new events
+          <span className="block text-xs text-navy/50">Answers to your support requests and password emails always come through.</span>
+        </span>
+      </label>
       <div className="mt-4 flex items-center gap-3">
         <button disabled={busy} className="rounded bg-navy px-4 py-2 text-sm font-medium text-parchment transition-all hover:bg-gold hover:text-navy disabled:opacity-50">
           {busy ? "Saving…" : "Save profile"}

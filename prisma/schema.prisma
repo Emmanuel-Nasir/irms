@@ -35,6 +35,12 @@ enum SemesterStatus {
   CLOSED
 }
 
+enum TicketStatus {
+  OPEN
+  ANSWERED
+  CLOSED
+}
+
 enum RsvpStatus {
   GOING
   MAYBE
@@ -86,6 +92,8 @@ model User {
   mustChangePassword Boolean @default(false)
   // Notifications newer than this show as unread
   notificationsSeenAt DateTime?
+  // Announcement and event emails (support replies and password resets are always sent)
+  emailNotices     Boolean   @default(true)
 
   // Stake admins and coordinators only see students of this stake (empty = not limited yet)
   stake            String?
@@ -104,6 +112,10 @@ model User {
 
   announcementsAuthored Announcement[] @relation("AnnouncementAuthor")
   eventsCreated         Event[]        @relation("EventCreator")
+
+  passwordResets        PasswordReset[]
+  supportTickets        SupportTicket[]
+  supportMessages       SupportMessage[]
 
   @@index([role])
 }
@@ -421,4 +433,51 @@ model LessonPlan {
   updatedAt   DateTime  @updatedAt
 
   @@index([classId, date])
+}
+
+// ------------------------------------------------------------
+// Password reset by email and the support help desk
+// ------------------------------------------------------------
+
+// A one-time "forgot password" link. Only a hash of the link's token is stored.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model SupportTicket {
+  id             String           @id @default(cuid())
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject        String
+  category       String
+  status         TicketStatus     @default(OPEN)
+  messages       SupportMessage[]
+  lastActivityAt DateTime         @default(now())
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  // true when a leader answered, false when the person who asked wrote it
+  fromStaff Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  @@index([ticketId])
 }

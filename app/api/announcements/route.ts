@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { announcementEmails } from "@/lib/audience";
+import { appUrl, footer, sendMany } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
 import { requireRole, ALL_ROLES, STAFF, stakeScope } from "@/lib/permissions";
 import { classAccess } from "@/lib/classAccess";
@@ -41,6 +43,21 @@ export async function POST(req: NextRequest) {
     `${auth.user.name} posted "${title}"${announcement.class ? ` to ${announcement.class.name}` : targetStake ? ` to ${targetStake}` : " to everyone"}`,
     announcement.id
   );
+  if (body.email === true) {
+    const base = appUrl(req.nextUrl.origin);
+    after(async () => {
+      const to = await announcementEmails({ classId, targetStake, authorId: auth.user.id });
+      await sendMany(
+        to,
+        `[IRMS] ${title}`,
+        `${text}
+
+— ${auth.user.name}${announcement.class ? `, ${announcement.class.name}` : ""}
+
+See it in IRMS: ${base}/dashboard` + footer(base)
+      );
+    });
+  }
   return NextResponse.json(announcement, { status: 201 });
 }
 

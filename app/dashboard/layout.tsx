@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity, BookOpen, BookPlus, Calendar, CalendarDays, CalendarHeart, CalendarPlus, ChevronsLeft, ChevronsRight, ClipboardList, DatabaseBackup,
-  Download, FilePlus2, FileText, GraduationCap, KeyRound, LayoutDashboard, Library, LockKeyhole, LogOut, Megaphone,
+  Download, FilePlus2, FileText, GraduationCap, KeyRound, LayoutDashboard, LifeBuoy, Library, LockKeyhole, LogOut, Megaphone,
   Menu, NotebookPen, QrCode, School, Search, Send, Shield, ShieldCheck, Timer, UserCog, UserPlus, Users, X,
   type LucideIcon,
 } from "lucide-react";
@@ -91,7 +91,10 @@ const GROUPS: NavGroup[] = [
   },
   {
     title: "Account",
-    items: [{ href: "/dashboard/change-password", label: "My Account", icon: KeyRound, roles: EVERYONE, keywords: "password email two-step 2fa" }],
+    items: [
+      { href: "/dashboard/support", label: "Help & Support", icon: LifeBuoy, roles: EVERYONE, keywords: "help desk problem question contact ticket" },
+      { href: "/dashboard/change-password", label: "My Account", icon: KeyRound, roles: EVERYONE, keywords: "password email two-step 2fa" },
+    ],
   },
 ];
 

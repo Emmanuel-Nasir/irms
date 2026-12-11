@@ -425,8 +425,8 @@ export default function LoginPage() {
 
                 {showHelp && (
                   <p className="irms-enter-down -mt-3 mb-5 rounded-lg bg-navy/5 px-3 py-2.5 text-xs leading-relaxed text-navy/75">
-                    Ask your institute coordinator or teacher to reset it. They&apos;ll give you a new password, and you
-                    can change it afterwards under <b>My Account</b>.
+                    <a href="/forgot" className="font-semibold text-navy underline underline-offset-2 hover:text-gold">Get a reset link by email</a>, or ask
+                    your institute coordinator or teacher to reset it for you.
                   </p>
                 )}
 

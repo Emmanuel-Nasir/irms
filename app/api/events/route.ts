@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
+import { eventEmails } from "@/lib/audience";
+import { appUrl, footer, sendMany } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
 import { ALL_ROLES, requireRole, STAFF, stakeScope } from "@/lib/permissions";
 import { audit } from "@/lib/audit";
@@ -77,5 +79,23 @@ export async function POST(req: NextRequest) {
   }
   const event = await prisma.event.create({ data: { ...input.value, createdById: auth.user.id } });
   await audit(auth.user, "EVENT_CREATED", `Planned "${event.title}"`, event.id);
+  if (body.email === true) {
+    const base = appUrl(req.nextUrl.origin);
+    const when = event.date.toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Lagos" });
+    after(async () => {
+      const to = await eventEmails({ stake: stakeScope(auth.user), creatorId: auth.user.id });
+      await sendMany(
+        to,
+        `[IRMS] You're invited: ${event.title}`,
+        `${event.title}
+${when}${event.venue ? `\n${event.venue}` : ""}
+
+${event.description ?? ""}
+
+Let us know if you're coming:
+${base}/dashboard/events` + footer(base)
+      );
+    });
+  }
   return NextResponse.json({ success: true, id: event.id }, { status: 201 });
 }

@@ -16,6 +16,7 @@ export default function AnnouncementsPage() {
   const [title, setTitle] = useState(""); const [body, setBody] = useState("");
   const [classId, setClassId] = useState("");
   const [targetStake, setTargetStake] = useState("");
+  const [sendEmail, setSendEmail] = useState(false);
   const [stakes, setStakes] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -65,9 +66,9 @@ export default function AnnouncementsPage() {
     await fetch("/api/announcements", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, body, classId, targetStake }),
+      body: JSON.stringify({ title, body, classId, targetStake, email: sendEmail }),
     });
-    setTitle(""); setBody(""); setClassId(""); setTargetStake("");
+    setTitle(""); setBody(""); setClassId(""); setTargetStake(""); setSendEmail(false);
     setLoading(false);
     loadData();
   }
@@ -93,6 +94,11 @@ export default function AnnouncementsPage() {
           <option value="">Every stake</option>
           {stakes.map((s) => <option key={s} value={s}>{s} only</option>)}
         </select>
+
+        <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm text-navy/75">
+          <input type="checkbox" checked={sendEmail} onChange={(e) => setSendEmail(e.target.checked)} className="h-4 w-4 accent-navy" />
+          Also email it to everyone it reaches
+        </label>
 
         <button type="submit" disabled={loading}
           className="rounded bg-navy px-4 py-2 font-medium text-parchment transition-all hover:bg-gold hover:text-navy disabled:opacity-50">

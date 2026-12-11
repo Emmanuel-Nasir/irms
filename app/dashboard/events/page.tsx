@@ -61,6 +61,7 @@ export default function EventsPage() {
   const [past, setPast] = useState(false);
   const [semesters, setSemesters] = useState<{ id: string; name: string; status: string }[]>([]);
   const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [emailIt, setEmailIt] = useState(true);
   const [editing, setEditing] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<Draft>(EMPTY);
   const [open, setOpen] = useState<string | null>(null);
@@ -104,7 +105,7 @@ export default function EventsPage() {
     e.preventDefault();
     setBusy(true);
     setError("");
-    const res = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
+    const res = await fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...draft, email: emailIt }) });
     const body = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(body.error ?? "Couldn't save the event");
@@ -193,6 +194,10 @@ export default function EventsPage() {
               <Plus size={18} className="text-gold" /> Plan an event
             </h2>
             {formFields(draft, setDraft)}
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-navy/75 sm:col-span-2">
+              <input type="checkbox" checked={emailIt} onChange={(e) => setEmailIt(e.target.checked)} className="h-4 w-4 accent-navy" />
+              Email the invitation to students and leaders
+            </label>
             <button disabled={busy} className="irms-shine rounded bg-navy px-4 py-2 text-sm font-medium text-parchment transition-all hover:bg-gold hover:text-navy disabled:opacity-50 sm:col-span-2 sm:justify-self-start">
               {busy ? "Saving…" : "Add event"}
             </button>

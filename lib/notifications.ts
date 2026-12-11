@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 
 export type Notice = {
   id: string;
-  kind: "announcement" | "material" | "lesson" | "event";
+  kind: "announcement" | "material" | "lesson" | "event" | "support";
   title: string;
   body: string;
   href: string;
@@ -51,7 +51,7 @@ export async function notificationsFor(userId: string): Promise<{ items: Notice[
     announcementWhere = {};
   }
 
-  const [announcements, materials, lessons, events] = await Promise.all([
+  const [announcements, materials, lessons, events, replies] = await Promise.all([
     prisma.announcement.findMany({
       where: { ...announcementWhere, createdAt: { gte: since }, NOT: { authorId: user.id } },
       orderBy: { createdAt: "desc" },
@@ -80,6 +80,13 @@ export async function notificationsFor(userId: string): Promise<{ items: Notice[
       orderBy: { createdAt: "desc" },
       take: LIMIT,
       select: { id: true, title: true, date: true, venue: true, createdAt: true },
+    }),
+    // Answers to your own support requests
+    prisma.supportMessage.findMany({
+      where: { fromStaff: true, createdAt: { gte: since }, ticket: { userId: user.id }, NOT: { authorId: user.id } },
+      orderBy: { createdAt: "desc" },
+      take: LIMIT,
+      select: { id: true, body: true, createdAt: true, author: { select: { name: true } }, ticket: { select: { id: true, subject: true } } },
     }),
   ]);
 
@@ -117,6 +124,14 @@ export async function notificationsFor(userId: string): Promise<{ items: Notice[
         (ev.venue ? ` · ${ev.venue}` : ""),
       href: "/dashboard/events",
       createdAt: ev.createdAt.toISOString(),
+    })),
+    ...replies.map((r) => ({
+      id: `s_${r.id}`,
+      kind: "support" as const,
+      title: `Re: ${r.ticket.subject}`,
+      body: `${r.author.name}: ${r.body.slice(0, 90)}`,
+      href: `/dashboard/support?t=${r.ticket.id}`,
+      createdAt: r.createdAt.toISOString(),
     })),
   ]
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))

@@ -65,5 +65,17 @@ export async function GET() {
     if (n) badges["/dashboard/classes"] = { count: n, tone: "sage", hint: "Classes today" };
   }
 
+  // Support: leaders see requests waiting for an answer; everyone sees answers to their own
+  const { canHandleSupport, ticketScope } = await import("@/lib/support");
+  const me = { id: current.userId, name: "", role: user.role, stake: null as string | null, twoFactor: !!user.totpEnabledAt };
+  if (canHandleSupport(me)) {
+    const stake = (await prisma.user.findUnique({ where: { id: current.userId }, select: { stake: true } }))?.stake ?? null;
+    const waiting = await prisma.supportTicket.count({ where: { status: "OPEN", userId: { not: current.userId }, ...ticketScope({ ...me, stake }) } });
+    if (waiting) badges["/dashboard/support"] = { count: waiting, tone: "clay", hint: "Requests waiting for an answer" };
+  } else {
+    const answered = await prisma.supportTicket.count({ where: { userId: current.userId, status: "ANSWERED" } });
+    if (answered) badges["/dashboard/support"] = { count: answered, tone: "sage", hint: "Answers to your requests" };
+  }
+
   return NextResponse.json(badges);
 }

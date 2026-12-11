@@ -16,6 +16,7 @@ export async function GET() {
       role: true,
       stake: true,
       createdAt: true,
+      emailNotices: true,
       student: { select: { phone: true, ward: true, stake: true, occupation: true, school: true } },
       teacher: { select: { phone: true } },
     },
@@ -42,7 +43,10 @@ export async function PATCH(req: NextRequest) {
   if (!school.ok) return NextResponse.json({ error: school.error }, { status: 400 });
 
   await prisma.$transaction(async (tx) => {
-    await tx.user.update({ where: { id: user.id }, data: { name: name.value } });
+    await tx.user.update({
+      where: { id: user.id },
+      data: { name: name.value, ...(typeof body.emailNotices === "boolean" ? { emailNotices: body.emailNotices } : {}) },
+    });
     if (user.student) {
       await tx.student.update({
         where: { id: user.student.id },
