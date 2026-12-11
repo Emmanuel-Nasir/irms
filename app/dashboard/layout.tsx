@@ -4,9 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Activity, BookOpen, BookPlus, Calendar, CalendarDays, CalendarHeart, CalendarPlus, ChevronsLeft, ChevronsRight, ClipboardList, DatabaseBackup,
-  Download, FilePlus2, FileText, GraduationCap, KeyRound, LayoutDashboard, LifeBuoy, Library, LockKeyhole, LogOut, Megaphone,
-  Menu, NotebookPen, QrCode, School, Search, Send, Shield, ShieldCheck, Timer, UserCog, UserPlus, Users, X,
+  BookOpen, CalendarDays, CalendarHeart, ChevronsLeft, ChevronsRight, FileText, GraduationCap, KeyRound,
+  LayoutDashboard, LifeBuoy, Library, LockKeyhole, LogOut, Megaphone, Menu, Search, ShieldCheck, Timer, Users, X,
   type LucideIcon,
 } from "lucide-react";
 import { IrmsMark, StakeLogo } from "@/app/components/Brand";
@@ -27,73 +26,39 @@ const GROUPS: NavGroup[] = [
     items: [{ href: "/dashboard", label: "Overview", icon: LayoutDashboard, roles: EVERYONE, keywords: "home dashboard" }],
   },
   {
-    title: "Quick actions",
-    items: [
-      // Teachers
-      { href: "/dashboard/my-classes?do=attendance", label: "Take attendance", icon: QrCode, roles: ["TEACHER"], keywords: "qr scan register", quick: true },
-      { href: "/dashboard/my-classes?do=plan", label: "Plan a lesson", icon: NotebookPen, roles: ["TEACHER"], keywords: "lesson plan scriptures", quick: true },
-      { href: "/dashboard/my-classes?do=materials", label: "Share materials", icon: FilePlus2, roles: ["TEACHER"], keywords: "upload file handout link", quick: true },
-      { href: "/dashboard/my-classes?do=announce", label: "Post to my class", icon: Send, roles: ["TEACHER"], keywords: "announcement message", quick: true },
-      // Students
-      { href: "/dashboard/my-schedule?scan=1", label: "Scan to check in", icon: QrCode, roles: ["STUDENT"], keywords: "qr attendance", quick: true },
-      // Leaders
-      { href: "/dashboard/students?add=1", label: "Register a student", icon: UserPlus, roles: LEADERS, keywords: "new student add", quick: true },
-      { href: "/dashboard/classes?add=1", label: "Create a class", icon: BookPlus, roles: LEADERS, keywords: "new class course", quick: true },
-      { href: "/dashboard/enrollments?add=1", label: "Enroll a student", icon: ClipboardList, roles: LEADERS, keywords: "enrol add to class", quick: true },
-      { href: "/dashboard/announcements?add=1", label: "Post an announcement", icon: Send, roles: LEADERS, keywords: "message news", quick: true },
-      { href: "/dashboard/events?add=1", label: "Plan an event", icon: CalendarPlus, roles: LEADERS, keywords: "devotional social activity rsvp", quick: true },
-      // Super admin
-      { href: "/dashboard/users?add=1", label: "Add a user", icon: UserPlus, roles: ["SUPER_ADMIN"], keywords: "new account", quick: true },
-      { href: "/dashboard/security?backup=1", label: "Download backup", icon: DatabaseBackup, roles: ["SUPER_ADMIN"], keywords: "export everything", quick: true },
-    ],
-  },
-  {
     title: "My work",
     items: [
-      { href: "/dashboard/my-classes", label: "My Classes", icon: BookOpen, roles: ["TEACHER"], keywords: "lessons plans materials teach" },
-      { href: "/dashboard/my-schedule", label: "My Schedule", icon: CalendarDays, roles: ["STUDENT"], keywords: "scan qr check in classes" },
+      { href: "/dashboard/my-classes", label: "My Classes", icon: BookOpen, roles: ["TEACHER"], keywords: "take attendance qr lessons plan materials share post teach" },
+      { href: "/dashboard/my-schedule", label: "My Schedule", icon: CalendarDays, roles: ["STUDENT"], keywords: "scan qr check in classes progress" },
     ],
   },
   {
-    title: "People",
+    title: "Manage",
     items: [
-      { href: "/dashboard/students", label: "Students", icon: Users, roles: LEADERS, keywords: "register members" },
-      { href: "/dashboard/teachers", label: "Teachers", icon: School, roles: LEADERS, keywords: "instructors" },
-      { href: "/dashboard/coordinators", label: "Coordinators", icon: UserCog, roles: ["AREA_ADMIN", "STAKE_ADMIN"] },
-      { href: "/dashboard/admins", label: "Stake Admins", icon: Shield, roles: ["AREA_ADMIN"] },
-    ],
-  },
-  {
-    title: "Classes",
-    items: [
-      { href: "/dashboard/semesters", label: "Semesters", icon: Calendar, roles: LEADERS, keywords: "terms" },
-      { href: "/dashboard/classes", label: "Classes", icon: Library, roles: LEADERS, keywords: "courses" },
-      { href: "/dashboard/enrollments", label: "Enrollments", icon: ClipboardList, roles: LEADERS, keywords: "enroll register class" },
-      { href: "/dashboard/graduation", label: "Graduation", icon: GraduationCap, roles: LEADERS, keywords: "credits progress" },
+      { href: "/dashboard/people", label: "People", icon: Users, roles: LEADERS, keywords: "students register add teachers coordinators stake admins users accounts roles reset password" },
+      { href: "/dashboard/classes", label: "Classes", icon: Library, roles: LEADERS, keywords: "create class courses semesters terms enrollments enroll add to class" },
+      { href: "/dashboard/graduation", label: "Graduation", icon: GraduationCap, roles: LEADERS, keywords: "credits progress complete" },
     ],
   },
   {
     title: "Communicate & report",
     items: [
-      { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone, roles: LEADERS, keywords: "news post message" },
-      { href: "/dashboard/events", label: "Events", icon: CalendarHeart, roles: EVERYONE, keywords: "devotional social activity rsvp" },
-      { href: "/dashboard/reports", label: "Reports", icon: FileText, roles: LEADERS, keywords: "stakes statistics" },
-      { href: "/dashboard/export", label: "Export Data", icon: Download, roles: LEADERS, keywords: "csv download spreadsheet attendance sheet" },
+      { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone, roles: LEADERS, keywords: "news post message email" },
+      { href: "/dashboard/events", label: "Events", icon: CalendarHeart, roles: EVERYONE, keywords: "devotional social activity rsvp plan" },
+      { href: "/dashboard/reports", label: "Reports", icon: FileText, roles: LEADERS, keywords: "statistics charts stakes export download csv spreadsheet attendance sheet" },
     ],
   },
   {
     title: "Admin",
     items: [
-      { href: "/dashboard/users", label: "All Users", icon: ShieldCheck, roles: ["SUPER_ADMIN"], keywords: "accounts roles reset password delete" },
-      { href: "/dashboard/security", label: "Security Centre", icon: LockKeyhole, roles: ["SUPER_ADMIN"], keywords: "locked backup sign out" },
-      { href: "/dashboard/activity", label: "Activity Log", icon: Activity, roles: ["SUPER_ADMIN"], keywords: "audit history log" },
+      { href: "/dashboard/security", label: "Security", icon: LockKeyhole, roles: ["SUPER_ADMIN"], keywords: "locked backup sign out activity log audit history" },
     ],
   },
   {
     title: "Account",
     items: [
       { href: "/dashboard/support", label: "Help & Support", icon: LifeBuoy, roles: EVERYONE, keywords: "help desk problem question contact ticket" },
-      { href: "/dashboard/change-password", label: "My Account", icon: KeyRound, roles: EVERYONE, keywords: "password email two-step 2fa" },
+      { href: "/dashboard/change-password", label: "My Account", icon: KeyRound, roles: EVERYONE, keywords: "profile password email two-step 2fa" },
     ],
   },
 ];
@@ -271,7 +236,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [user, query]);
 
   function isActive(href: string) {
-    return href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+    if (href === "/dashboard") return pathname === href;
+    // A student's profile page belongs to People
+    if (href === "/dashboard/people" && pathname.startsWith("/dashboard/students")) return true;
+    return pathname.startsWith(href);
   }
 
   function goFirstMatch(e: React.FormEvent) {
