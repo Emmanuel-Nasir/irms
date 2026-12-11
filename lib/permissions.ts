@@ -95,7 +95,9 @@ export async function canSeeStudent(user: AuthUser, studentId: string) {
 
 // Teachers may only touch classes assigned to them. Staff can touch any class.
 export async function canManageClass(user: { id: string; role: AppRole }, classId: string) {
-  if (user.role !== "TEACHER") return true;
+  // Leaders manage every class; teachers only their own; nobody else any
+  if (user.role === "SUPER_ADMIN" || STAFF.includes(user.role)) return true;
+  if (user.role !== "TEACHER") return false;
   const teacher = await prisma.teacher.findUnique({ where: { userId: user.id } });
   if (!teacher) return false;
   const cls = await prisma.class.findUnique({ where: { id: classId }, select: { teacherId: true } });

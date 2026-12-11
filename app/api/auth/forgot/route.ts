@@ -23,11 +23,13 @@ export async function POST(req: NextRequest) {
   });
   if (!user) return NextResponse.json(SAME_ANSWER);
 
-  // At most 3 links an hour per account
-  const recent = await prisma.passwordReset.count({
-    where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 3600000) } },
-  });
-  if (recent >= 3) return NextResponse.json(SAME_ANSWER);
+  // At most 3 links an hour per account, and 30 across everyone, so this can't be used to flood inboxes
+  const hourAgo = new Date(Date.now() - 3600000);
+  const [recent, everyone] = await Promise.all([
+    prisma.passwordReset.count({ where: { userId: user.id, createdAt: { gte: hourAgo } } }),
+    prisma.passwordReset.count({ where: { createdAt: { gte: hourAgo } } }),
+  ]);
+  if (recent >= 3 || everyone >= 30) return NextResponse.json(SAME_ANSWER);
 
   const { token, hash } = newResetToken();
   await prisma.passwordReset.create({
